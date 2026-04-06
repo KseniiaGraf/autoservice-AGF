@@ -14,6 +14,8 @@
       --muted: #94a3b8;
       --accent: #2563eb;
       --accent-dark: #1d4ed8;
+      --accent-warm: #f97316;
+      --accent-warm-glow: rgba(249, 115, 22, 0.24);
       --ok: #22c55e;
       --progress: #06b6d4;
       --new: #60a5fa;
@@ -232,7 +234,7 @@
     .order-card {
       background:
         linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(15, 23, 42, 0.12) 100%),
-        linear-gradient(135deg, rgba(37, 99, 235, 0.06) 0%, rgba(30, 41, 59, 0.96) 38%, rgba(15, 23, 42, 0.98) 100%);
+        linear-gradient(135deg, rgba(249, 115, 22, 0.04) 0%, rgba(37, 99, 235, 0.05) 24%, rgba(30, 41, 59, 0.96) 42%, rgba(15, 23, 42, 0.98) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 16px;
@@ -241,15 +243,46 @@
         0 14px 28px rgba(2, 6, 23, 0.3),
         0 28px 52px rgba(2, 6, 23, 0.42);
       transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .order-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(249, 115, 22, 0.14), transparent 34%);
+      opacity: 0.55;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
     }
 
     .order-card:hover {
       transform: translateY(-5px);
-      border-color: rgba(96, 165, 250, 0.5);
+      border-color: rgba(249, 115, 22, 0.42);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.06),
         0 18px 34px rgba(2, 6, 23, 0.34),
-        0 34px 62px rgba(2, 6, 23, 0.5);
+        0 30px 60px rgba(2, 6, 23, 0.48),
+        0 0 28px rgba(249, 115, 22, 0.12);
+    }
+
+    .order-card:hover::before {
+      opacity: 0.9;
+    }
+
+    .order-card.editing {
+      transform: none;
+      border-color: rgba(249, 115, 22, 0.58);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 18px 34px rgba(2, 6, 23, 0.34),
+        0 0 0 1px rgba(249, 115, 22, 0.22),
+        0 0 34px rgba(249, 115, 22, 0.16);
+    }
+
+    .order-card.editing::before {
+      opacity: 1;
     }
 
     .order-head {
@@ -345,6 +378,7 @@
       margin-top: 10px;
       display: flex;
       justify-content: flex-end;
+      gap: 10px;
     }
 
     .history {
@@ -381,6 +415,29 @@
     .save-button {
       padding: 9px 14px;
       font-size: 13px;
+    }
+
+    .delete-order-button {
+      padding: 9px 14px;
+      font-size: 13px;
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      box-shadow: none;
+      border: 1px solid rgba(248, 113, 113, 0.26);
+    }
+
+    .delete-order-button:hover {
+      background: rgba(239, 68, 68, 0.22);
+      box-shadow: none;
+    }
+
+    .inline-order-editor {
+      display: grid;
+      gap: 16px;
+    }
+
+    .inline-order-editor .editor-grid {
+      margin-top: 0;
     }
 
     .editor {
@@ -1098,6 +1155,7 @@
               <option>Азим</option>
               <option>Константин</option>
               <option>Александр</option>
+              <option>Кирим</option>
             </select>
           </div>
           <div class="editor-field">
@@ -1173,6 +1231,10 @@
                 <div id="reportAleksandrCount" class="report-value">0</div>
                 <p class="report-note">Заказов у Александра</p>
               </div>
+              <div>
+                <div id="reportKirimCount" class="report-value">0</div>
+                <p class="report-note">Заказов у Кирима</p>
+              </div>
             </div>
           </article>
 
@@ -1183,6 +1245,7 @@
               <div class="report-list-item"><span>Азим</span><span id="reportAzimRevenue">0 ₽</span></div>
               <div class="report-list-item"><span>Константин</span><span id="reportKonstantinRevenue">0 ₽</span></div>
               <div class="report-list-item"><span>Александр</span><span id="reportAleksandrRevenue">0 ₽</span></div>
+              <div class="report-list-item"><span>Кирим</span><span id="reportKirimRevenue">0 ₽</span></div>
             </div>
           </article>
         </div>
@@ -1305,10 +1368,12 @@
     const reportAzimCount = document.getElementById("reportAzimCount");
     const reportKonstantinCount = document.getElementById("reportKonstantinCount");
     const reportAleksandrCount = document.getElementById("reportAleksandrCount");
+    const reportKirimCount = document.getElementById("reportKirimCount");
     const reportBogdanRevenue = document.getElementById("reportBogdanRevenue");
     const reportAzimRevenue = document.getElementById("reportAzimRevenue");
     const reportKonstantinRevenue = document.getElementById("reportKonstantinRevenue");
     const reportAleksandrRevenue = document.getElementById("reportAleksandrRevenue");
+    const reportKirimRevenue = document.getElementById("reportKirimRevenue");
     const reportMonthFilter = document.getElementById("reportMonthFilter");
     const taskEditor = document.getElementById("taskEditor");
     const taskEditorTitle = document.getElementById("taskEditorTitle");
@@ -1327,9 +1392,10 @@
     const taskDoneCount = document.getElementById("taskDoneCount");
     const STORAGE_KEY = "autoservice-orders";
     const TASKS_STORAGE_KEY = "autoservice-tasks";
+    const ORDER_STATUSES = ["Принят", "Диагностика", "Ждём запчасть", "В работе", "Готово", "Выдано"];
     const DONE_STATUSES = ["Готово", "Выдано"];
     const IN_PROGRESS_STATUSES = ["Принят", "Диагностика", "Ждём запчасть", "В работе"];
-    const MASTERS = ["Богдан", "Азим", "Константин", "Александр"];
+    const MASTERS = ["Богдан", "Азим", "Константин", "Александр", "Кирим"];
     const FIELD_LABELS = {
       car: "Авто",
       plate: "Госномер",
@@ -1783,6 +1849,269 @@
       detail.innerHTML = '<span class="label">' + label + '</span><span class="detail-value">' + value + '</span>';
     }
 
+    function buildSelectOptions(options, selectedValue, placeholder) {
+      const items = [];
+
+      if (placeholder) {
+        items.push('<option value="">' + placeholder + "</option>");
+      }
+
+      return items.concat(options.map(function (option) {
+        const selected = option === selectedValue ? " selected" : "";
+        return '<option' + selected + ">" + option + "</option>";
+      })).join("");
+    }
+
+    function renderOrderCardView(card, data) {
+      const order = normalizeOrderRecord(data);
+      card.className = "order-card";
+      card.dataset.notes = order.notes || "";
+      card.dataset.createdAt = order.createdAt || getCurrentDateString();
+      card.dataset.history = JSON.stringify(normalizeOrderHistory(order.history));
+      delete card.dataset.originalOrder;
+      delete card.dataset.isNewOrder;
+      card.innerHTML = `
+        <div class="order-head">
+          <div>
+            <h2 class="client-name">${escapeHtml(order.client)}</h2>
+            <p class="phone">Телефон: ${escapeHtml(order.phone)}</p>
+            <p class="order-date">Дата: ${formatDisplayDate(order.createdAt)}</p>
+          </div>
+          <span class="status ${getStatusClass(order.status)}">${escapeHtml(order.status)}</span>
+        </div>
+        <div class="details">
+          <div class="detail" data-field="car"><span class="label">Авто</span><span class="detail-value">${escapeHtml(order.car)}</span></div>
+          <div class="detail" data-field="plate"><span class="label">Госномер</span><span class="detail-value">${escapeHtml(order.plate)}</span></div>
+          <div class="detail" data-field="issue"><span class="label">Проблема</span><span class="detail-value">${escapeHtml(order.issue)}</span></div>
+          <div class="detail" data-field="master"><span class="label">Мастер</span><span class="detail-value">${escapeHtml(order.master)}</span></div>
+          <div class="detail" data-field="price"><span class="label">Цена</span><span class="detail-value">${formatPriceValue(order.price)}</span></div>
+        </div>
+        <div class="history">
+          <span class="history-title">История</span>
+          <div class="history-list">${renderHistoryMarkup(order.history)}</div>
+        </div>
+        <div class="card-actions">
+          <button class="open-button" type="button">Открыть</button>
+          <button class="delete-order-button" type="button">Удалить</button>
+        </div>
+      `;
+      card.dataset.search = buildSearchText(order);
+    }
+
+    function renderOrderCardEditor(card, data, title) {
+      const order = normalizeOrderRecord(data);
+      const historyMarkup = order.history.length
+        ? `<div class="history"><span class="history-title">История</span><div class="history-list">${renderHistoryMarkup(order.history)}</div></div>`
+        : "";
+
+      card.className = "order-card editing";
+      card.innerHTML = `
+        <div class="inline-order-editor">
+          <div class="order-head">
+            <div>
+              <h2 class="client-name">${escapeHtml(title)}</h2>
+              <p class="subtitle">Редактирование прямо в карточке заказа</p>
+            </div>
+          </div>
+          <div class="editor-grid">
+            <div class="editor-field">
+              <label>Имя клиента</label>
+              <input data-order-field="client" type="text" value="${escapeHtml(order.client)}">
+            </div>
+            <div class="editor-field">
+              <label>Телефон</label>
+              <input data-order-field="phone" type="text" value="${escapeHtml(order.phone)}">
+            </div>
+            <div class="editor-field">
+              <label>Авто</label>
+              <input data-order-field="car" type="text" value="${escapeHtml(order.car)}">
+            </div>
+            <div class="editor-field">
+              <label>Госномер</label>
+              <input data-order-field="plate" type="text" value="${escapeHtml(order.plate)}">
+            </div>
+            <div class="editor-field">
+              <label>Дата заказа</label>
+              <input data-order-field="createdAt" type="date" value="${escapeHtml(order.createdAt)}">
+            </div>
+            <div class="editor-field">
+              <label>Статус</label>
+              <select data-order-field="status">${buildSelectOptions(ORDER_STATUSES, order.status, "Выберите статус")}</select>
+            </div>
+            <div class="editor-field">
+              <label>Мастер</label>
+              <select data-order-field="master">${buildSelectOptions(MASTERS, order.master === "Не указан" ? "" : order.master, "Выберите мастера")}</select>
+            </div>
+            <div class="editor-field">
+              <label>Цена</label>
+              <input data-order-field="price" type="number" min="0" step="1" value="${escapeHtml(order.price)}">
+            </div>
+            <div class="editor-field" style="grid-column: 1 / -1;">
+              <label>Описание проблемы</label>
+              <textarea data-order-field="issue">${escapeHtml(order.issue)}</textarea>
+            </div>
+            <div class="editor-field" style="grid-column: 1 / -1;">
+              <label>Заметки</label>
+              <textarea data-order-field="notes">${escapeHtml(order.notes)}</textarea>
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button class="close-button inline-cancel-order-button" type="button">Отмена</button>
+            <button class="save-button inline-save-order-button" type="button">Сохранить</button>
+          </div>
+          ${historyMarkup}
+        </div>
+      `;
+    }
+
+    function getInlineOrderFormData(card) {
+      return {
+        client: card.querySelector('[data-order-field="client"]').value || "Без имени",
+        phone: card.querySelector('[data-order-field="phone"]').value || "не указан",
+        car: card.querySelector('[data-order-field="car"]').value || "Не указано",
+        plate: card.querySelector('[data-order-field="plate"]').value || "Не указан",
+        createdAt: card.querySelector('[data-order-field="createdAt"]').value || getCurrentDateString(),
+        issue: card.querySelector('[data-order-field="issue"]').value || "Не указана",
+        status: card.querySelector('[data-order-field="status"]').value || "Не указан",
+        master: card.querySelector('[data-order-field="master"]').value || "Не указан",
+        price: card.querySelector('[data-order-field="price"]').value ? card.querySelector('[data-order-field="price"]').value : "",
+        notes: card.querySelector('[data-order-field="notes"]').value
+      };
+    }
+
+    function startInlineOrderEdit(card, isNew) {
+      if (selectedOrderCard && selectedOrderCard !== card) {
+        cancelInlineOrderEdit(selectedOrderCard);
+      }
+
+      hideSaveMessage();
+      selectedOrderCard = card;
+      editorMode = isNew ? "create" : "edit";
+
+      const data = isNew
+        ? normalizeOrderRecord({
+            client: "",
+            phone: "",
+            car: "",
+            plate: "",
+            createdAt: getCurrentDateString(),
+            issue: "",
+            status: "",
+            master: "",
+            price: "",
+            notes: "",
+            history: []
+          })
+        : getOrderData(card);
+
+      card.dataset.originalOrder = JSON.stringify(data);
+
+      if (isNew) {
+        card.dataset.isNewOrder = "true";
+      } else {
+        delete card.dataset.isNewOrder;
+      }
+
+      renderOrderCardEditor(card, data, isNew ? "Новый заказ" : "Детали заказа");
+    }
+
+    function cancelInlineOrderEdit(card) {
+      if (!card) {
+        return;
+      }
+
+      const isNew = card.dataset.isNewOrder === "true";
+      const originalData = card.dataset.originalOrder ? normalizeOrderRecord(JSON.parse(card.dataset.originalOrder)) : null;
+
+      if (isNew) {
+        card.remove();
+      } else if (originalData) {
+        renderOrderCardView(card, originalData);
+      }
+
+      if (selectedOrderCard === card) {
+        selectedOrderCard = null;
+        editorMode = "closed";
+      }
+
+      updateSearch();
+    }
+
+    function saveInlineOrderEdit(card) {
+      const formData = getInlineOrderFormData(card);
+      const isNew = card.dataset.isNewOrder === "true";
+
+      if (isNew) {
+        const normalizedOrder = normalizeOrderRecord({
+          client: formData.client,
+          phone: formData.phone,
+          car: formData.car,
+          plate: formData.plate,
+          createdAt: formData.createdAt,
+          issue: formData.issue,
+          status: formData.status,
+          master: formData.master,
+          price: formData.price,
+          notes: formData.notes,
+          history: [createHistoryEntry("заказ создан")]
+        });
+
+        renderOrderCardView(card, normalizedOrder);
+      } else {
+        const previousData = card.dataset.originalOrder
+          ? normalizeOrderRecord(JSON.parse(card.dataset.originalOrder))
+          : getOrderData(card);
+        const updatedData = normalizeOrderRecord({
+          client: formData.client,
+          phone: formData.phone,
+          car: formData.car,
+          plate: formData.plate,
+          createdAt: formData.createdAt,
+          issue: formData.issue,
+          status: formData.status,
+          master: formData.master,
+          price: formData.price,
+          notes: formData.notes,
+          history: previousData.history
+        });
+        const nextHistory = previousData.history.slice();
+
+        if (previousData.status !== updatedData.status) {
+          nextHistory.unshift(createHistoryEntry("статус изменён на " + updatedData.status));
+        }
+
+        if (previousData.master !== updatedData.master) {
+          nextHistory.unshift(createHistoryEntry("мастер изменён на " + updatedData.master));
+        }
+
+        if (String(previousData.price || "") !== String(updatedData.price || "")) {
+          nextHistory.unshift(createHistoryEntry("цена изменена на " + (updatedData.price ? formatPriceValue(updatedData.price) : "—")));
+        }
+
+        if ((previousData.notes || "") !== (updatedData.notes || "")) {
+          let notesDescription = "заметка обновлена";
+
+          if (!previousData.notes && updatedData.notes) {
+            notesDescription = "заметка добавлена";
+          } else if (previousData.notes && !updatedData.notes) {
+            notesDescription = "заметка удалена";
+          }
+
+          nextHistory.unshift(createHistoryEntry(notesDescription));
+        }
+
+        updatedData.history = nextHistory;
+        renderOrderCardView(card, updatedData);
+      }
+
+      selectedOrderCard = null;
+      editorMode = "closed";
+      saveOrdersToStorage();
+      updateSearch();
+      renderReports();
+      showSaveMessage();
+    }
+
     function normalizeOrderRecord(order) {
       return {
         client: cleanFieldValue(order.client || order.clientName || "", ""),
@@ -1866,7 +2195,7 @@
       if (!card.querySelector(".open-button")) {
         const actions = document.createElement("div");
         actions.className = "card-actions";
-        actions.innerHTML = '<button class="open-button" type="button">Открыть</button>';
+        actions.innerHTML = '<button class="open-button" type="button">Открыть</button><button class="delete-order-button" type="button">Удалить</button>';
         card.appendChild(actions);
       }
 
@@ -1875,23 +2204,7 @@
     }
 
     function openOrder(card) {
-      hideSaveMessage();
-      selectedOrderCard = card;
-      editorMode = "edit";
-
-      const data = getOrderData(card);
-      editorTitle.textContent = "Детали заказа";
-      editorClientName.value = data.client;
-      editorPhone.value = data.phone;
-      editorCar.value = data.car;
-      editorPlate.value = data.plate;
-      editorCreatedAt.value = data.createdAt;
-      editorProblem.value = data.issue;
-      editorStatus.value = data.status;
-      editorMaster.value = data.master;
-      editorPrice.value = data.price;
-      editorNotes.value = data.notes;
-      orderEditor.style.display = "block";
+      startInlineOrderEdit(card, false);
     }
 
     function hideSaveMessage() {
@@ -1920,52 +2233,21 @@
     }
 
     function openNewOrderForm() {
+      if (selectedOrderCard) {
+        cancelInlineOrderEdit(selectedOrderCard);
+      }
+
       hideSaveMessage();
-      selectedOrderCard = null;
-      editorMode = "create";
-      editorTitle.textContent = "Новый заказ";
-      editorClientName.value = "";
-      editorPhone.value = "";
-      editorCar.value = "";
-      editorPlate.value = "";
-      editorCreatedAt.value = getCurrentDateString();
-      editorProblem.value = "";
-      editorStatus.value = "";
-      editorMaster.value = "";
-      editorPrice.value = "";
-      editorNotes.value = "";
-      orderEditor.style.display = "block";
+      const article = document.createElement("article");
+      article.className = "order-card";
+      ordersList.prepend(article);
+      startInlineOrderEdit(article, true);
     }
 
     function createOrderCard(data) {
       const order = normalizeOrderRecord(data);
       const article = document.createElement("article");
-      article.className = "order-card";
-      article.dataset.notes = order.notes || "";
-      article.dataset.createdAt = order.createdAt || getCurrentDateString();
-      article.dataset.history = JSON.stringify(normalizeOrderHistory(order.history));
-      article.innerHTML = `
-        <div class="order-head">
-          <div>
-            <h2 class="client-name">${order.client}</h2>
-            <p class="phone">Телефон: ${order.phone}</p>
-            <p class="order-date">Дата: ${formatDisplayDate(order.createdAt)}</p>
-          </div>
-          <span class="status ${getStatusClass(order.status)}">${order.status}</span>
-        </div>
-        <div class="details">
-          <div class="detail" data-field="car"><span class="label">Авто</span><span class="detail-value">${order.car}</span></div>
-          <div class="detail" data-field="plate"><span class="label">Госномер</span><span class="detail-value">${order.plate}</span></div>
-          <div class="detail" data-field="issue"><span class="label">Проблема</span><span class="detail-value">${order.issue}</span></div>
-          <div class="detail" data-field="master"><span class="label">Мастер</span><span class="detail-value">${order.master}</span></div>
-          <div class="detail" data-field="price"><span class="label">Цена</span><span class="detail-value">${formatPriceValue(order.price)}</span></div>
-        </div>
-        <div class="history">
-          <span class="history-title">История</span>
-          <div class="history-list">${renderHistoryMarkup(order.history)}</div>
-        </div>
-      `;
-      ensureOrderCardSetup(article);
+      renderOrderCardView(article, order);
       return article;
     }
 
@@ -2082,6 +2364,9 @@
       const aleksandrCount = filteredOrders.filter(function (order) {
         return order.master === "Александр";
       }).length;
+      const kirimCount = filteredOrders.filter(function (order) {
+        return order.master === "Кирим";
+      }).length;
       const revenueByMaster = MASTERS.reduce(function (accumulator, master) {
         accumulator[master] = completedOrders
           .filter(function (order) {
@@ -2103,16 +2388,22 @@
       reportAzimCount.textContent = String(azimCount);
       reportKonstantinCount.textContent = String(konstantinCount);
       reportAleksandrCount.textContent = String(aleksandrCount);
+      reportKirimCount.textContent = String(kirimCount);
       reportBogdanRevenue.textContent = formatMoney(revenueByMaster["Богдан"] || 0);
       reportAzimRevenue.textContent = formatMoney(revenueByMaster["Азим"] || 0);
       reportKonstantinRevenue.textContent = formatMoney(revenueByMaster["Константин"] || 0);
       reportAleksandrRevenue.textContent = formatMoney(revenueByMaster["Александр"] || 0);
+      reportKirimRevenue.textContent = formatMoney(revenueByMaster["Кирим"] || 0);
     }
 
     function setActiveTab(tab) {
       const showOrders = tab === "orders";
       const showReports = tab === "reports";
       const showTasks = tab === "tasks";
+
+      if (!showOrders && selectedOrderCard) {
+        cancelInlineOrderEdit(selectedOrderCard);
+      }
 
       ordersScreen.classList.toggle("active", showOrders);
       reportsScreen.classList.toggle("active", showReports);
@@ -2277,12 +2568,49 @@
     });
 
     ordersList.addEventListener("click", function (event) {
-      if (!event.target.classList.contains("open-button")) {
+      const card = event.target.closest(".order-card");
+
+      if (!card) {
         return;
       }
 
-      const card = event.target.closest(".order-card");
-      openOrder(card);
+      if (event.target.classList.contains("inline-save-order-button")) {
+        saveInlineOrderEdit(card);
+        return;
+      }
+
+      if (event.target.classList.contains("inline-cancel-order-button")) {
+        cancelInlineOrderEdit(card);
+        return;
+      }
+
+      if (event.target.classList.contains("open-button")) {
+        openOrder(card);
+        return;
+      }
+
+      if (!event.target.classList.contains("delete-order-button")) {
+        return;
+      }
+
+      const shouldDelete = window.confirm("Вы точно хотите удалить заказ?");
+
+      if (!shouldDelete) {
+        return;
+      }
+
+      if (selectedOrderCard && selectedOrderCard !== card) {
+        cancelInlineOrderEdit(selectedOrderCard);
+      }
+
+      if (selectedOrderCard === card) {
+        closeOrderEditor();
+      }
+
+      card.remove();
+      saveOrdersToStorage();
+      updateSearch();
+      renderReports();
     });
 
     closeOrderButton.addEventListener("click", function () {
