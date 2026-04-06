@@ -1,0 +1,2409 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Автосервис АГФ</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #111827;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --ok: #22c55e;
+      --progress: #06b6d4;
+      --new: #60a5fa;
+      --done-bg: rgba(34, 197, 94, 0.16);
+      --progress-bg: rgba(6, 182, 212, 0.16);
+      --new-bg: rgba(96, 165, 250, 0.18);
+      --field-bg: #0f1a2e;
+      --shadow: 0 20px 40px rgba(2, 6, 23, 0.45);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 28%),
+        radial-gradient(circle at top left, rgba(59, 130, 246, 0.08), transparent 24%),
+        linear-gradient(180deg, #020617 0%, var(--bg) 100%);
+      color: var(--text);
+    }
+
+    .page {
+      width: min(980px, calc(100% - 32px));
+      margin: 40px auto;
+    }
+
+    .hero {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+      padding: 20px 22px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 24px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.03),
+        0 18px 30px rgba(2, 6, 23, 0.28);
+      position: relative;
+    }
+
+    .hero-top::after {
+      content: "";
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      bottom: -12px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.28), transparent);
+    }
+
+    .brand-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .brand-kicker {
+      display: inline-block;
+      width: fit-content;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.14);
+      color: #93c5fd;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .tabs {
+      display: inline-flex;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .tab-button {
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--muted);
+      box-shadow: none;
+      transition: background 0.25s ease, color 0.25s ease, transform 0.25s ease;
+    }
+
+    .tab-button:hover {
+      background: rgba(37, 99, 235, 0.14);
+      color: #dbeafe;
+      box-shadow: none;
+      transform: translateY(-1px);
+    }
+
+    .tab-button.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.3);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.02;
+      letter-spacing: -0.04em;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+      transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    button:hover {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 16px 28px rgba(37, 99, 235, 0.32);
+    }
+
+    .search {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      background: var(--field-bg);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .search:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.2);
+      border-color: var(--accent);
+      background: #111c31;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .status-filter {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 16px;
+      font: inherit;
+      background: var(--field-bg);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .status-filter:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.2);
+      border-color: var(--accent);
+      background: #111c31;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .orders {
+      display: grid;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .order-card {
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, rgba(15, 23, 42, 0.12) 100%),
+        linear-gradient(135deg, rgba(37, 99, 235, 0.06) 0%, rgba(30, 41, 59, 0.96) 38%, rgba(15, 23, 42, 0.98) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 14px 28px rgba(2, 6, 23, 0.3),
+        0 28px 52px rgba(2, 6, 23, 0.42);
+      transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease, background 0.3s ease;
+    }
+
+    .order-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(96, 165, 250, 0.5);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 18px 34px rgba(2, 6, 23, 0.34),
+        0 34px 62px rgba(2, 6, 23, 0.5);
+    }
+
+    .order-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .client-name {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .phone {
+      margin: 6px 0 0;
+      color: var(--muted);
+    }
+
+    .order-date {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status {
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .status-new {
+      background: var(--new-bg);
+      color: var(--new);
+    }
+
+    .status-progress {
+      background: var(--progress-bg);
+      color: var(--progress);
+    }
+
+    .status-done {
+      background: var(--done-bg);
+      color: var(--ok);
+    }
+
+    .details {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+    }
+
+    .detail {
+      background: var(--field-bg);
+      border-radius: 14px;
+      padding: 10px 12px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+    }
+
+    .label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .detail-value {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .empty {
+      display: none;
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 14px;
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--muted);
+      text-align: center;
+      border: 1px solid rgba(37, 99, 235, 0.18);
+    }
+
+    .card-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .history {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+
+    .history-title {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .history-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .open-button,
+    .save-button {
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .editor {
+      display: none;
+      margin-top: 24px;
+      background: #111827;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 24px 40px rgba(2, 6, 23, 0.45);
+    }
+
+    .editor h2 {
+      margin: 0 0 16px;
+      font-size: 24px;
+    }
+
+    .editor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .editor-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .editor-field label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .editor-field input,
+    .editor-field select,
+    .editor-field textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--text);
+      background: var(--field-bg);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .editor-field textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .editor-field input:focus,
+    .editor-field select:focus,
+    .editor-field textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.2);
+      border-color: var(--accent);
+      background: #111c31;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .editor-actions {
+      margin-top: 18px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .close-button {
+      background: #1f2937;
+      color: #e2e8f0;
+      box-shadow: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .reset-button {
+      background: #1f2937;
+      color: #e2e8f0;
+      box-shadow: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .reset-button:hover {
+      background: #243145;
+      box-shadow: none;
+    }
+
+    .close-button:hover {
+      background: #243145;
+      box-shadow: none;
+    }
+
+    .save-message {
+      display: none;
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(37, 99, 235, 0.14);
+      color: #dbeafe;
+      font-weight: 700;
+      border: 1px solid rgba(37, 99, 235, 0.24);
+    }
+
+    .reports {
+      display: grid;
+      gap: 16px;
+    }
+
+    .reports-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .report-card {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 18px 34px rgba(2, 6, 23, 0.36);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .report-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.16), transparent 34%);
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .report-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(96, 165, 250, 0.35);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 22px 38px rgba(2, 6, 23, 0.42);
+    }
+
+    .report-label {
+      position: relative;
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .report-value {
+      position: relative;
+      font-size: clamp(34px, 4vw, 44px);
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1;
+      letter-spacing: -0.04em;
+      text-shadow: 0 0 18px rgba(96, 165, 250, 0.12);
+    }
+
+    .report-note {
+      position: relative;
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .report-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .report-list-item {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--field-bg);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-weight: 600;
+    }
+
+    .report-list-item span:last-child {
+      color: #93c5fd;
+    }
+
+    .reports-controls {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 18px;
+    }
+
+    .report-month-filter {
+      min-width: 240px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font: inherit;
+      color: var(--text);
+      background: var(--field-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .report-month-filter:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.2);
+      border-color: var(--accent);
+      background: #111c31;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .tasks-layout {
+      display: grid;
+      gap: 18px;
+    }
+
+    .tasks-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tasks-heading {
+      margin: 0 0 6px;
+      font-size: 24px;
+    }
+
+    .task-input {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font: inherit;
+      color: var(--text);
+      background: var(--field-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .task-input:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.2);
+      border-color: var(--accent);
+      background: #111c31;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .tasks-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .task-stat {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 14px 26px rgba(2, 6, 23, 0.28);
+    }
+
+    .task-stat-label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
+
+    .task-stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.03em;
+    }
+
+    .tasks-filter-bar {
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .tasks-filter {
+      min-width: 180px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font: inherit;
+      color: var(--text);
+      background: var(--field-bg);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    }
+
+    .tasks-filter:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.2);
+      border-color: var(--accent);
+      background: #111c31;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+    }
+
+    .tasks-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .task-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: flex-start;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 14px 26px rgba(2, 6, 23, 0.28);
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .task-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(96, 165, 250, 0.32);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 18px 30px rgba(2, 6, 23, 0.34);
+    }
+
+    .task-card.done {
+      opacity: 0.8;
+      border-color: rgba(34, 197, 94, 0.24);
+    }
+
+    .task-card.overdue {
+      border-color: rgba(248, 113, 113, 0.45);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.04),
+        0 14px 26px rgba(2, 6, 23, 0.28),
+        0 0 0 1px rgba(248, 113, 113, 0.16);
+    }
+
+    .task-main {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task-text {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .task-card.done .task-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .task-badge {
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .task-badge-urgent {
+      background: rgba(248, 113, 113, 0.14);
+      color: #fca5a5;
+    }
+
+    .task-badge-new {
+      background: rgba(96, 165, 250, 0.14);
+      color: #bfdbfe;
+    }
+
+    .task-badge-progress {
+      background: rgba(6, 182, 212, 0.14);
+      color: #67e8f9;
+    }
+
+    .task-badge-done {
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+    }
+
+    .task-date {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .task-details {
+      display: grid;
+      gap: 8px;
+    }
+
+    .task-detail {
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .task-detail strong {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .task-comment {
+      white-space: pre-line;
+    }
+
+    .task-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .task-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .task-secondary {
+      background: #1f2937;
+      color: #e2e8f0;
+      box-shadow: none;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+
+    .task-secondary:hover {
+      background: #243145;
+      box-shadow: none;
+    }
+
+    .task-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fecaca;
+      box-shadow: none;
+      border: 1px solid rgba(248, 113, 113, 0.26);
+    }
+
+    .task-danger:hover {
+      background: rgba(239, 68, 68, 0.22);
+      box-shadow: none;
+    }
+
+    .task-empty {
+      display: none;
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(37, 99, 235, 0.18);
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (max-width: 640px) {
+      .page {
+        width: min(100% - 20px, 980px);
+        margin: 20px auto;
+      }
+
+      .hero {
+        padding: 20px;
+        border-radius: 22px;
+      }
+
+      .order-head {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .hero-top {
+        padding: 18px;
+      }
+
+      .hero-top::after {
+        left: 18px;
+        right: 18px;
+      }
+
+      .tabs {
+        display: grid;
+      }
+
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .header-actions {
+        width: 100%;
+      }
+
+      .reports-controls {
+        justify-content: stretch;
+      }
+
+      .report-month-filter {
+        width: 100%;
+      }
+
+      .tasks-filter-bar {
+        justify-content: stretch;
+      }
+
+      .tasks-filter {
+        width: 100%;
+      }
+
+      .task-card {
+        grid-template-columns: 1fr;
+      }
+
+      .task-actions {
+        justify-content: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="tabs">
+        <button id="ordersTabButton" class="tab-button active" type="button">Заказы</button>
+        <button id="reportsTabButton" class="tab-button" type="button">Отчёты</button>
+        <button id="tasksTabButton" class="tab-button" type="button">Задачи</button>
+      </div>
+
+      <section id="ordersScreen" class="screen active">
+      <div class="hero-top">
+        <div class="brand-block">
+          <span class="brand-kicker">Premium Garage</span>
+          <h1>АГФ Автосервис</h1>
+          <p class="subtitle">Простая локальная страница для учета заказов</p>
+        </div>
+        <div class="header-actions">
+          <button id="resetDataButton" class="reset-button" type="button">Сбросить данные</button>
+          <button id="addOrderButton" type="button">Добавить заказ</button>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input
+          id="searchInput"
+          class="search"
+          type="search"
+          placeholder="Поиск по клиенту, телефону, авто, номеру, проблеме или статусу"
+        >
+        <select id="statusFilter" class="status-filter">
+          <option value="Все">Все</option>
+          <option value="Принят">Принят</option>
+          <option value="Диагностика">Диагностика</option>
+          <option value="Ждём запчасть">Ждём запчасть</option>
+          <option value="В работе">В работе</option>
+          <option value="Готово">Готово</option>
+          <option value="Выдано">Выдано</option>
+        </select>
+      </div>
+
+      <div id="ordersList" class="orders">
+        <article class="order-card" data-search="иван петров +7 999 123-45-67 kia rio а123вс39 замена масла в работе">
+          <div class="order-head">
+            <div>
+              <h2 class="client-name">Иван Петров</h2>
+              <p class="phone">Телефон: +7 999 123-45-67</p>
+            </div>
+            <span class="status status-progress">В работе</span>
+          </div>
+          <div class="details">
+            <div class="detail"><span class="label">Авто</span>Kia Rio</div>
+            <div class="detail"><span class="label">Госномер</span>А123ВС39</div>
+            <div class="detail"><span class="label">Проблема</span>Замена масла</div>
+            <div class="detail"><span class="label">Мастер</span>Богдан</div>
+            <div class="detail"><span class="label">Цена</span>2500</div>
+          </div>
+        </article>
+
+        <article class="order-card" data-search="анна смирнова +7 911 222-11-00 hyundai solaris м456ор39 не заводится новый">
+          <div class="order-head">
+            <div>
+              <h2 class="client-name">Анна Смирнова</h2>
+              <p class="phone">Телефон: +7 911 222-11-00</p>
+            </div>
+            <span class="status status-new">Новый</span>
+          </div>
+          <div class="details">
+            <div class="detail"><span class="label">Авто</span>Hyundai Solaris</div>
+            <div class="detail"><span class="label">Госномер</span>М456ОР39</div>
+            <div class="detail"><span class="label">Проблема</span>Не заводится</div>
+            <div class="detail"><span class="label">Мастер</span>Азим</div>
+            <div class="detail"><span class="label">Цена</span>-</div>
+          </div>
+        </article>
+
+        <article class="order-card" data-search="сергей волков +7 921 555-77-88 volkswagen polo е789кт39 тормоза готовы">
+          <div class="order-head">
+            <div>
+              <h2 class="client-name">Сергей Волков</h2>
+              <p class="phone">Телефон: +7 921 555-77-88</p>
+            </div>
+            <span class="status status-done">Готово</span>
+          </div>
+          <div class="details">
+            <div class="detail"><span class="label">Авто</span>Volkswagen Polo</div>
+            <div class="detail"><span class="label">Госномер</span>Е789КТ39</div>
+            <div class="detail"><span class="label">Проблема</span>Проверка тормозов</div>
+            <div class="detail"><span class="label">Мастер</span>Богдан</div>
+            <div class="detail"><span class="label">Цена</span>4000</div>
+          </div>
+        </article>
+
+        <article class="order-card" data-search="олег кузнецов +7 905 444-33-22 lada vesta р321на39 кондиционер в работе">
+          <div class="order-head">
+            <div>
+              <h2 class="client-name">Олег Кузнецов</h2>
+              <p class="phone">Телефон: +7 905 444-33-22</p>
+            </div>
+            <span class="status status-progress">В работе</span>
+          </div>
+          <div class="details">
+            <div class="detail"><span class="label">Авто</span>Lada Vesta</div>
+            <div class="detail"><span class="label">Госномер</span>Р321НА39</div>
+            <div class="detail"><span class="label">Проблема</span>Не работает кондиционер</div>
+            <div class="detail"><span class="label">Мастер</span>Азим</div>
+            <div class="detail"><span class="label">Цена</span>3200</div>
+          </div>
+        </article>
+
+        <article class="order-card" data-search="мария орлова +7 963 100-20-30 toyota corolla т654ру39 стук в подвеске новый">
+          <div class="order-head">
+            <div>
+              <h2 class="client-name">Мария Орлова</h2>
+              <p class="phone">Телефон: +7 963 100-20-30</p>
+            </div>
+            <span class="status status-new">Новый</span>
+          </div>
+          <div class="details">
+            <div class="detail"><span class="label">Авто</span>Toyota Corolla</div>
+            <div class="detail"><span class="label">Госномер</span>Т654РУ39</div>
+            <div class="detail"><span class="label">Проблема</span>Стук в подвеске</div>
+            <div class="detail"><span class="label">Мастер</span>Богдан</div>
+            <div class="detail"><span class="label">Цена</span>-</div>
+          </div>
+        </article>
+      </div>
+
+      <div id="emptyState" class="empty">Ничего не найдено. Попробуйте другой запрос.</div>
+      <div id="saveMessage" class="save-message">Изменения сохранены</div>
+
+      <section id="orderEditor" class="editor">
+        <h2 id="editorTitle">Детали заказа</h2>
+        <div class="editor-grid">
+          <div class="editor-field">
+            <label for="editorClientName">Имя клиента</label>
+            <input id="editorClientName" type="text">
+          </div>
+          <div class="editor-field">
+            <label for="editorPhone">Телефон</label>
+            <input id="editorPhone" type="text">
+          </div>
+          <div class="editor-field">
+            <label for="editorCar">Авто</label>
+            <input id="editorCar" type="text">
+          </div>
+          <div class="editor-field">
+            <label for="editorPlate">Госномер</label>
+            <input id="editorPlate" type="text">
+          </div>
+          <div class="editor-field">
+            <label for="editorCreatedAt">Дата заказа</label>
+            <input id="editorCreatedAt" type="date">
+          </div>
+          <div class="editor-field">
+            <label for="editorProblem">Описание проблемы</label>
+            <textarea id="editorProblem"></textarea>
+          </div>
+          <div class="editor-field">
+            <label for="editorStatus">Статус</label>
+            <select id="editorStatus">
+              <option value="">Выберите статус</option>
+              <option>Принят</option>
+              <option>Диагностика</option>
+              <option>Ждём запчасть</option>
+              <option>В работе</option>
+              <option>Готово</option>
+              <option>Выдано</option>
+            </select>
+          </div>
+          <div class="editor-field">
+            <label for="editorMaster">Ответственный мастер</label>
+            <select id="editorMaster">
+              <option value="">Выберите мастера</option>
+              <option>Богдан</option>
+              <option>Азим</option>
+              <option>Константин</option>
+              <option>Александр</option>
+            </select>
+          </div>
+          <div class="editor-field">
+            <label for="editorPrice">Цена услуги</label>
+            <input id="editorPrice" type="number" min="0" step="1">
+          </div>
+          <div class="editor-field">
+            <label for="editorNotes">Заметки</label>
+            <textarea id="editorNotes"></textarea>
+          </div>
+        </div>
+        <div class="editor-actions">
+          <button id="closeOrderButton" class="close-button" type="button">Закрыть</button>
+          <button id="saveOrderButton" class="save-button" type="button">Сохранить изменения</button>
+        </div>
+      </section>
+      </section>
+
+      <section id="reportsScreen" class="screen">
+        <div class="hero-top">
+          <div>
+            <h1>Отчёты</h1>
+            <p class="subtitle">Сводка по заказам за выбранный период</p>
+          </div>
+        </div>
+
+        <div class="reports-controls">
+          <select id="reportMonthFilter" class="report-month-filter">
+            <option value="all">Все месяцы</option>
+          </select>
+        </div>
+
+        <div class="reports">
+          <div class="reports-grid">
+            <article class="report-card">
+              <span class="report-label">Общая выручка</span>
+              <div id="reportRevenue" class="report-value">0 ₽</div>
+            </article>
+            <article class="report-card">
+              <span class="report-label">Количество заказов</span>
+              <div id="reportOrdersCount" class="report-value">0</div>
+            </article>
+            <article class="report-card">
+              <span class="report-label">Завершённые заказы</span>
+              <div id="reportDoneCount" class="report-value">0</div>
+            </article>
+            <article class="report-card">
+              <span class="report-label">Заказы в работе</span>
+              <div id="reportInProgressCount" class="report-value">0</div>
+            </article>
+            <article class="report-card">
+              <span class="report-label">Средний чек</span>
+              <div id="reportAverageCheck" class="report-value">0 ₽</div>
+            </article>
+          </div>
+
+          <article class="report-card">
+            <span class="report-label">Статистика по мастерам</span>
+            <div class="reports-grid">
+              <div>
+                <div id="reportBogdanCount" class="report-value">0</div>
+                <p class="report-note">Заказов у Богдана</p>
+              </div>
+              <div>
+                <div id="reportAzimCount" class="report-value">0</div>
+                <p class="report-note">Заказов у Азима</p>
+              </div>
+              <div>
+                <div id="reportKonstantinCount" class="report-value">0</div>
+                <p class="report-note">Заказов у Константина</p>
+              </div>
+              <div>
+                <div id="reportAleksandrCount" class="report-value">0</div>
+                <p class="report-note">Заказов у Александра</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="report-card">
+            <span class="report-label">Выручка по мастерам</span>
+            <div class="report-list">
+              <div class="report-list-item"><span>Богдан</span><span id="reportBogdanRevenue">0 ₽</span></div>
+              <div class="report-list-item"><span>Азим</span><span id="reportAzimRevenue">0 ₽</span></div>
+              <div class="report-list-item"><span>Константин</span><span id="reportKonstantinRevenue">0 ₽</span></div>
+              <div class="report-list-item"><span>Александр</span><span id="reportAleksandrRevenue">0 ₽</span></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="tasksScreen" class="screen">
+        <div class="hero-top">
+          <div>
+            <h1>Задачи</h1>
+            <p class="subtitle">Оперативный список дел автосервиса</p>
+          </div>
+        </div>
+
+        <div class="tasks-layout">
+          <div class="tasks-topbar">
+            <div>
+              <h2 class="tasks-heading">Список задач</h2>
+              <p class="subtitle">Планирование работ, дедлайнов и внутренних дел сервиса</p>
+            </div>
+            <button id="addTaskButton" type="button">Добавить задачу</button>
+          </div>
+
+          <section id="taskEditor" class="editor">
+            <h2 id="taskEditorTitle">Новая задача</h2>
+            <div class="task-editor-grid">
+              <div class="editor-field">
+                <label for="taskTitleInput">Название задачи</label>
+                <input id="taskTitleInput" class="task-input" type="text">
+              </div>
+              <div class="editor-field">
+                <label for="taskStatusInput">Статус</label>
+                <select id="taskStatusInput" class="tasks-filter">
+                  <option value="Новая">Новая</option>
+                  <option value="В работе">В работе</option>
+                  <option value="Срочно">Срочно</option>
+                  <option value="Выполнено">Выполнено</option>
+                </select>
+              </div>
+              <div class="editor-field">
+                <label for="taskDeadlineInput">Дедлайн</label>
+                <input id="taskDeadlineInput" class="task-input" type="date">
+              </div>
+              <div class="editor-field" style="grid-column: 1 / -1;">
+                <label for="taskCommentInput">Комментарий</label>
+                <textarea id="taskCommentInput"></textarea>
+              </div>
+            </div>
+            <div class="editor-actions">
+              <button id="closeTaskButton" class="close-button" type="button">Закрыть</button>
+              <button id="saveTaskButton" class="save-button" type="button">Сохранить задачу</button>
+            </div>
+          </section>
+
+          <div class="tasks-meta">
+            <article class="task-stat">
+              <span class="task-stat-label">Всего задач</span>
+              <div id="taskTotalCount" class="task-stat-value">0</div>
+            </article>
+            <article class="task-stat">
+              <span class="task-stat-label">Срочных</span>
+              <div id="taskUrgentCount" class="task-stat-value">0</div>
+            </article>
+            <article class="task-stat">
+              <span class="task-stat-label">Выполнено</span>
+              <div id="taskDoneCount" class="task-stat-value">0</div>
+            </article>
+          </div>
+
+          <div class="tasks-filter-bar">
+            <select id="taskFilter" class="tasks-filter">
+              <option value="all">Все</option>
+              <option value="active">Активные</option>
+              <option value="urgent">Срочные</option>
+              <option value="overdue">Просроченные</option>
+              <option value="done">Выполненные</option>
+            </select>
+          </div>
+
+          <div id="tasksList" class="tasks-list"></div>
+          <div id="tasksEmpty" class="task-empty">Задач пока нет.</div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script>
+    const addOrderButton = document.getElementById("addOrderButton");
+    const resetDataButton = document.getElementById("resetDataButton");
+    const ordersTabButton = document.getElementById("ordersTabButton");
+    const reportsTabButton = document.getElementById("reportsTabButton");
+    const tasksTabButton = document.getElementById("tasksTabButton");
+    const ordersScreen = document.getElementById("ordersScreen");
+    const reportsScreen = document.getElementById("reportsScreen");
+    const tasksScreen = document.getElementById("tasksScreen");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const ordersList = document.getElementById("ordersList");
+    const emptyState = document.getElementById("emptyState");
+    const orderEditor = document.getElementById("orderEditor");
+    const editorTitle = document.getElementById("editorTitle");
+    const closeOrderButton = document.getElementById("closeOrderButton");
+    const saveOrderButton = document.getElementById("saveOrderButton");
+    const saveMessage = document.getElementById("saveMessage");
+    const editorClientName = document.getElementById("editorClientName");
+    const editorPhone = document.getElementById("editorPhone");
+    const editorCar = document.getElementById("editorCar");
+    const editorPlate = document.getElementById("editorPlate");
+    const editorCreatedAt = document.getElementById("editorCreatedAt");
+    const editorProblem = document.getElementById("editorProblem");
+    const editorStatus = document.getElementById("editorStatus");
+    const editorMaster = document.getElementById("editorMaster");
+    const editorPrice = document.getElementById("editorPrice");
+    const editorNotes = document.getElementById("editorNotes");
+    const reportRevenue = document.getElementById("reportRevenue");
+    const reportOrdersCount = document.getElementById("reportOrdersCount");
+    const reportDoneCount = document.getElementById("reportDoneCount");
+    const reportInProgressCount = document.getElementById("reportInProgressCount");
+    const reportAverageCheck = document.getElementById("reportAverageCheck");
+    const reportBogdanCount = document.getElementById("reportBogdanCount");
+    const reportAzimCount = document.getElementById("reportAzimCount");
+    const reportKonstantinCount = document.getElementById("reportKonstantinCount");
+    const reportAleksandrCount = document.getElementById("reportAleksandrCount");
+    const reportBogdanRevenue = document.getElementById("reportBogdanRevenue");
+    const reportAzimRevenue = document.getElementById("reportAzimRevenue");
+    const reportKonstantinRevenue = document.getElementById("reportKonstantinRevenue");
+    const reportAleksandrRevenue = document.getElementById("reportAleksandrRevenue");
+    const reportMonthFilter = document.getElementById("reportMonthFilter");
+    const taskEditor = document.getElementById("taskEditor");
+    const taskEditorTitle = document.getElementById("taskEditorTitle");
+    const taskTitleInput = document.getElementById("taskTitleInput");
+    const taskStatusInput = document.getElementById("taskStatusInput");
+    const taskDeadlineInput = document.getElementById("taskDeadlineInput");
+    const taskCommentInput = document.getElementById("taskCommentInput");
+    const addTaskButton = document.getElementById("addTaskButton");
+    const closeTaskButton = document.getElementById("closeTaskButton");
+    const saveTaskButton = document.getElementById("saveTaskButton");
+    const taskFilter = document.getElementById("taskFilter");
+    const tasksList = document.getElementById("tasksList");
+    const tasksEmpty = document.getElementById("tasksEmpty");
+    const taskTotalCount = document.getElementById("taskTotalCount");
+    const taskUrgentCount = document.getElementById("taskUrgentCount");
+    const taskDoneCount = document.getElementById("taskDoneCount");
+    const STORAGE_KEY = "autoservice-orders";
+    const TASKS_STORAGE_KEY = "autoservice-tasks";
+    const DONE_STATUSES = ["Готово", "Выдано"];
+    const IN_PROGRESS_STATUSES = ["Принят", "Диагностика", "Ждём запчасть", "В работе"];
+    const MASTERS = ["Богдан", "Азим", "Константин", "Александр"];
+    const FIELD_LABELS = {
+      car: "Авто",
+      plate: "Госномер",
+      issue: "Проблема",
+      master: "Мастер",
+      price: "Цена"
+    };
+    const DEFAULT_ORDERS = [
+      { client: "Иван Петров", phone: "+7 999 123-45-67", car: "Kia Rio", plate: "А123ВС39", issue: "Замена масла", status: "В работе", master: "Богдан", price: "2500", notes: "" },
+      { client: "Анна Смирнова", phone: "+7 911 222-11-00", car: "Hyundai Solaris", plate: "М456ОР39", issue: "Не заводится", status: "Принят", master: "Азим", price: "", notes: "" },
+      { client: "Сергей Волков", phone: "+7 921 555-77-88", car: "Volkswagen Polo", plate: "Е789КТ39", issue: "Проверка тормозов", status: "Готово", master: "Богдан", price: "4000", notes: "" },
+      { client: "Олег Кузнецов", phone: "+7 905 444-33-22", car: "Lada Vesta", plate: "Р321НА39", issue: "Не работает кондиционер", status: "В работе", master: "Азим", price: "3200", notes: "" },
+      { client: "Мария Орлова", phone: "+7 963 100-20-30", car: "Toyota Corolla", plate: "Т654РУ39", issue: "Стук в подвеске", status: "Принят", master: "Богдан", price: "", notes: "" }
+    ];
+    let selectedOrderCard = null;
+    let editorMode = "closed";
+    let saveMessageTimeoutId = null;
+    let tasks = [];
+    let selectedTaskId = null;
+    let taskEditorMode = "closed";
+
+    function getTaskStatusClass(status) {
+      if (status === "Новая") {
+        return "task-badge task-badge-new";
+      }
+
+      if (status === "Срочно") {
+        return "task-badge task-badge-urgent";
+      }
+
+      if (status === "Выполнено") {
+        return "task-badge task-badge-done";
+      }
+
+      return "task-badge task-badge-progress";
+    }
+
+    function normalizeOptionalDateValue(dateValue) {
+      const text = String(dateValue || "").trim();
+
+      if (!text) {
+        return "";
+      }
+
+      return normalizeDateValue(text);
+    }
+
+    function normalizeTask(task) {
+      let normalizedStatus = "Новая";
+
+      if (task.status === "Сделано" || task.status === "Выполнено") {
+        normalizedStatus = "Выполнено";
+      } else if (task.status === "В процессе" || task.status === "В работе") {
+        normalizedStatus = "В работе";
+      } else if (task.status === "Срочно") {
+        normalizedStatus = "Срочно";
+      }
+
+      return {
+        id: task.id || String(Date.now()) + "-" + Math.random().toString(16).slice(2),
+        title: String(task.title || task.text || "").trim(),
+        status: normalizedStatus,
+        createdAt: normalizeDateValue(task.createdAt),
+        deadline: normalizeOptionalDateValue(task.deadline),
+        comment: String(task.comment || "").trim()
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isTaskDone(task) {
+      return task.status === "Выполнено";
+    }
+
+    function isTaskOverdue(task) {
+      return Boolean(task.deadline) && !isTaskDone(task) && task.deadline < getCurrentDateString();
+    }
+
+    function getTasksFromStorage() {
+      const savedTasks = localStorage.getItem(TASKS_STORAGE_KEY);
+
+      if (!savedTasks) {
+        return [];
+      }
+
+      try {
+        return JSON.parse(savedTasks).map(function (task) {
+          return normalizeTask(task);
+        }).filter(function (task) {
+          return task.title;
+        });
+      } catch (error) {
+        localStorage.removeItem(TASKS_STORAGE_KEY);
+        return [];
+      }
+    }
+
+    function saveTasksToStorage() {
+      localStorage.setItem(TASKS_STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function getFilteredTasks() {
+      if (taskFilter.value === "done") {
+        return tasks.filter(function (task) {
+          return isTaskDone(task);
+        });
+      }
+
+      if (taskFilter.value === "urgent") {
+        return tasks.filter(function (task) {
+          return task.status === "Срочно";
+        });
+      }
+
+      if (taskFilter.value === "overdue") {
+        return tasks.filter(function (task) {
+          return isTaskOverdue(task);
+        });
+      }
+
+      if (taskFilter.value === "active") {
+        return tasks.filter(function (task) {
+          return !isTaskDone(task);
+        });
+      }
+
+      return tasks.slice();
+    }
+
+    function resetTaskEditorFields() {
+      taskTitleInput.value = "";
+      taskStatusInput.value = "Новая";
+      taskDeadlineInput.value = "";
+      taskCommentInput.value = "";
+    }
+
+    function closeTaskEditor() {
+      taskEditor.style.display = "none";
+      taskEditorMode = "closed";
+      selectedTaskId = null;
+      resetTaskEditorFields();
+    }
+
+    function openNewTaskForm() {
+      taskEditorMode = "create";
+      selectedTaskId = null;
+      taskEditorTitle.textContent = "Новая задача";
+      resetTaskEditorFields();
+      taskEditor.style.display = "block";
+      taskTitleInput.focus();
+    }
+
+    function openTaskEditor(taskId) {
+      const task = tasks.find(function (item) {
+        return item.id === taskId;
+      });
+
+      if (!task) {
+        return;
+      }
+
+      taskEditorMode = "edit";
+      selectedTaskId = task.id;
+      taskEditorTitle.textContent = "Редактирование задачи";
+      taskTitleInput.value = task.title;
+      taskStatusInput.value = task.status;
+      taskDeadlineInput.value = task.deadline;
+      taskCommentInput.value = task.comment;
+      taskEditor.style.display = "block";
+      taskTitleInput.focus();
+    }
+
+    function createTaskCard(task) {
+      const article = document.createElement("article");
+      const isDone = isTaskDone(task);
+      const isOverdue = isTaskOverdue(task);
+      const deadlineText = task.deadline ? formatDisplayDate(task.deadline) : "—";
+      const commentText = task.comment ? escapeHtml(task.comment) : "—";
+      article.className = "task-card" + (isDone ? " done" : "") + (isOverdue ? " overdue" : "");
+      article.dataset.id = task.id;
+      article.innerHTML = `
+        <div class="task-main">
+          <p class="task-text">${escapeHtml(task.title)}</p>
+          <div class="task-meta">
+            <span class="${getTaskStatusClass(task.status)}">${task.status}</span>
+            <span class="task-date">Создано: ${formatDisplayDate(task.createdAt)}</span>
+          </div>
+          <div class="task-details">
+            <div class="task-detail"><strong>Дедлайн:</strong> ${deadlineText}</div>
+            <div class="task-detail task-comment"><strong>Комментарий:</strong> ${commentText}</div>
+          </div>
+        </div>
+        <div class="task-actions">
+          <button class="task-secondary" type="button" data-action="edit">Редактировать</button>
+          ${isDone ? "" : '<button class="task-secondary" type="button" data-action="done">Сделано</button>'}
+          <button class="task-danger" type="button" data-action="delete">Удалить</button>
+        </div>
+      `;
+
+      return article;
+    }
+
+    function renderTasks() {
+      const filteredTasks = getFilteredTasks().sort(function (left, right) {
+        if (isTaskOverdue(left) && !isTaskOverdue(right)) {
+          return -1;
+        }
+
+        if (!isTaskOverdue(left) && isTaskOverdue(right)) {
+          return 1;
+        }
+
+        if (isTaskDone(left) && !isTaskDone(right)) {
+          return 1;
+        }
+
+        if (!isTaskDone(left) && isTaskDone(right)) {
+          return -1;
+        }
+
+        if (left.deadline && right.deadline && left.deadline !== right.deadline) {
+          return left.deadline.localeCompare(right.deadline);
+        }
+
+        if (left.deadline && !right.deadline) {
+          return -1;
+        }
+
+        if (!left.deadline && right.deadline) {
+          return 1;
+        }
+
+        return right.createdAt.localeCompare(left.createdAt);
+      });
+
+      taskTotalCount.textContent = String(tasks.length);
+      taskUrgentCount.textContent = String(tasks.filter(function (task) {
+        return task.status === "Срочно";
+      }).length);
+      taskDoneCount.textContent = String(tasks.filter(function (task) {
+        return isTaskDone(task);
+      }).length);
+
+      tasksList.innerHTML = "";
+      filteredTasks.forEach(function (task) {
+        tasksList.appendChild(createTaskCard(task));
+      });
+
+      tasksEmpty.style.display = filteredTasks.length === 0 ? "block" : "none";
+      tasksList.style.display = filteredTasks.length === 0 ? "none" : "grid";
+    }
+
+    function loadTasks() {
+      tasks = getTasksFromStorage();
+      saveTasksToStorage();
+      renderTasks();
+    }
+
+    function getStatusClass(status) {
+      if (DONE_STATUSES.includes(status)) {
+        return "status-done";
+      }
+
+      if (IN_PROGRESS_STATUSES.includes(status)) {
+        return "status-progress";
+      }
+
+      return "status-new";
+    }
+
+    function normalizeStatus(status) {
+      if (status === "Новый") {
+        return "Принят";
+      }
+
+      return status;
+    }
+
+    function buildSearchText(data) {
+      return [
+        data.client,
+        data.phone,
+        data.car,
+        data.plate,
+        data.issue,
+        data.status,
+        data.master,
+        data.price,
+        data.notes
+      ].join(" ").toLowerCase();
+    }
+
+    function cleanFieldValue(value, label) {
+      const text = String(value || "").trim();
+
+      if (!text) {
+        return "";
+      }
+
+      if (!label) {
+        return text;
+      }
+
+      const escapedLabel = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return text.replace(new RegExp("^(?:" + escapedLabel + ")+", "i"), "").trim();
+    }
+
+    function getDetailValue(card, field) {
+      const valueElement = card.querySelector('[data-field="' + field + '"] .detail-value');
+
+      if (valueElement) {
+        return cleanFieldValue(valueElement.textContent, FIELD_LABELS[field]);
+      }
+
+      return cleanFieldValue(card.querySelector('[data-field="' + field + '"]').textContent, FIELD_LABELS[field]);
+    }
+
+    function normalizeMaster(master) {
+      if (MASTERS.includes(master)) {
+        return master;
+      }
+
+      return "Не указан";
+    }
+
+    function formatPriceValue(price) {
+      const numericPrice = Number(price || 0);
+
+      if (!numericPrice) {
+        return "—";
+      }
+
+      return numericPrice.toLocaleString("ru-RU") + " ₽";
+    }
+
+    function getCurrentDateString() {
+      const now = new Date();
+      return now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+    }
+
+    function normalizeDateValue(dateValue) {
+      const text = String(dateValue || "").trim();
+
+      if (!text) {
+        return getCurrentDateString();
+      }
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+        return text;
+      }
+
+      const parsedDate = new Date(text);
+
+      if (Number.isNaN(parsedDate.getTime())) {
+        return getCurrentDateString();
+      }
+
+      return parsedDate.getFullYear() + "-" + String(parsedDate.getMonth() + 1).padStart(2, "0") + "-" + String(parsedDate.getDate()).padStart(2, "0");
+    }
+
+    function formatDisplayDate(dateValue) {
+      const normalizedDate = normalizeDateValue(dateValue);
+      return normalizedDate.slice(8, 10) + "." + normalizedDate.slice(5, 7) + "." + normalizedDate.slice(0, 4);
+    }
+
+    function formatDateTime(date) {
+      return String(date.getDate()).padStart(2, "0") + "."
+        + String(date.getMonth() + 1).padStart(2, "0") + "."
+        + date.getFullYear() + " "
+        + String(date.getHours()).padStart(2, "0") + ":"
+        + String(date.getMinutes()).padStart(2, "0");
+    }
+
+    function createHistoryEntry(description) {
+      return {
+        timestamp: new Date().toISOString(),
+        description: description
+      };
+    }
+
+    function normalizeOrderHistory(history) {
+      if (!Array.isArray(history)) {
+        return [];
+      }
+
+      return history.map(function (entry) {
+        const timestamp = entry && entry.timestamp ? String(entry.timestamp) : new Date().toISOString();
+        const description = entry && entry.description ? String(entry.description) : "";
+
+        return {
+          timestamp: timestamp,
+          description: description
+        };
+      }).filter(function (entry) {
+        return entry.description;
+      }).sort(function (left, right) {
+        return right.timestamp.localeCompare(left.timestamp);
+      });
+    }
+
+    function parseHistoryData(value) {
+      if (!value) {
+        return [];
+      }
+
+      try {
+        return normalizeOrderHistory(JSON.parse(value));
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function renderHistoryMarkup(history) {
+      const items = normalizeOrderHistory(history);
+
+      if (items.length === 0) {
+        return '<div class="history-item">История пока пуста</div>';
+      }
+
+      return items.map(function (entry) {
+        return '<div class="history-item">' + formatDateTime(new Date(entry.timestamp)) + ' — ' + escapeHtml(entry.description) + "</div>";
+      }).join("");
+    }
+
+    function updateOrderHistory(card, history) {
+      const normalizedHistory = normalizeOrderHistory(history);
+      card.dataset.history = JSON.stringify(normalizedHistory);
+
+      let historySection = card.querySelector(".history");
+
+      if (!historySection) {
+        historySection = document.createElement("div");
+        historySection.className = "history";
+        historySection.innerHTML = '<span class="history-title">История</span><div class="history-list"></div>';
+        const actions = card.querySelector(".card-actions");
+        card.insertBefore(historySection, actions || null);
+      }
+
+      historySection.querySelector(".history-list").innerHTML = renderHistoryMarkup(normalizedHistory);
+    }
+
+    function setDetailField(card, field, label, value) {
+      const detail = card.querySelector('[data-field="' + field + '"]');
+      detail.innerHTML = '<span class="label">' + label + '</span><span class="detail-value">' + value + '</span>';
+    }
+
+    function normalizeOrderRecord(order) {
+      return {
+        client: cleanFieldValue(order.client || order.clientName || "", ""),
+        phone: cleanFieldValue(order.phone || "", ""),
+        car: cleanFieldValue(order.car || order.carName || "", FIELD_LABELS.car),
+        plate: cleanFieldValue(order.plate || order.plateNumber || "", FIELD_LABELS.plate),
+        issue: cleanFieldValue(order.issue || order.problem || "", FIELD_LABELS.issue),
+        status: normalizeStatus(order.status || "Не указан"),
+        master: normalizeMaster(cleanFieldValue(order.master || "", FIELD_LABELS.master)),
+        price: String(order.price || "").replace(/[^\d]/g, ""),
+        notes: cleanFieldValue(order.notes || "", ""),
+        createdAt: normalizeDateValue(order.createdAt),
+        history: normalizeOrderHistory(order.history)
+      };
+    }
+
+    function getOrderData(card) {
+      return normalizeOrderRecord({
+        client: card.querySelector(".client-name").textContent,
+        phone: card.querySelector(".phone").textContent.replace("Телефон: ", ""),
+        car: getDetailValue(card, "car"),
+        plate: getDetailValue(card, "plate"),
+        issue: getDetailValue(card, "issue"),
+        status: normalizeStatus(card.querySelector(".status").textContent),
+        master: normalizeMaster(getDetailValue(card, "master")),
+        price: getDetailValue(card, "price"),
+        notes: card.dataset.notes || "",
+        createdAt: card.dataset.createdAt || new Date().toISOString(),
+        history: parseHistoryData(card.dataset.history)
+      });
+    }
+
+    function ensureOrderCardSetup(card) {
+      const details = card.querySelector(".details");
+
+      if (!details.querySelector('[data-field="car"]')) {
+        details.children[0].setAttribute("data-field", "car");
+        details.children[1].setAttribute("data-field", "plate");
+        details.children[2].setAttribute("data-field", "issue");
+      }
+
+      if (!details.querySelector('[data-field="master"]')) {
+        const masterDetail = document.createElement("div");
+        masterDetail.className = "detail";
+        masterDetail.setAttribute("data-field", "master");
+        masterDetail.innerHTML = "<span class=\"label\">Мастер</span><span class=\"detail-value\">Богдан</span>";
+        details.appendChild(masterDetail);
+      }
+
+      if (!details.querySelector('[data-field="price"]')) {
+        const priceDetail = document.createElement("div");
+        priceDetail.className = "detail";
+        priceDetail.setAttribute("data-field", "price");
+        priceDetail.innerHTML = "<span class=\"label\">Цена</span><span class=\"detail-value\">—</span>";
+        details.appendChild(priceDetail);
+      }
+
+      if (!card.dataset.notes) {
+        card.dataset.notes = "";
+      }
+
+      if (!card.dataset.createdAt) {
+        card.dataset.createdAt = getCurrentDateString();
+      }
+
+      if (!card.dataset.history) {
+        card.dataset.history = "[]";
+      }
+
+      const statusElement = card.querySelector(".status");
+      const normalizedStatus = normalizeStatus(statusElement.textContent);
+      statusElement.textContent = normalizedStatus;
+      statusElement.className = "status " + getStatusClass(normalizedStatus);
+
+      setDetailField(card, "car", "Авто", getDetailValue(card, "car"));
+      setDetailField(card, "plate", "Госномер", getDetailValue(card, "plate"));
+      setDetailField(card, "issue", "Проблема", getDetailValue(card, "issue"));
+      setDetailField(card, "master", "Мастер", normalizeMaster(getDetailValue(card, "master")));
+      setDetailField(card, "price", "Цена", formatPriceValue(getDetailValue(card, "price").replace(/[^\d]/g, "")));
+
+      if (!card.querySelector(".open-button")) {
+        const actions = document.createElement("div");
+        actions.className = "card-actions";
+        actions.innerHTML = '<button class="open-button" type="button">Открыть</button>';
+        card.appendChild(actions);
+      }
+
+      updateOrderHistory(card, getOrderData(card).history);
+      card.dataset.search = buildSearchText(getOrderData(card));
+    }
+
+    function openOrder(card) {
+      hideSaveMessage();
+      selectedOrderCard = card;
+      editorMode = "edit";
+
+      const data = getOrderData(card);
+      editorTitle.textContent = "Детали заказа";
+      editorClientName.value = data.client;
+      editorPhone.value = data.phone;
+      editorCar.value = data.car;
+      editorPlate.value = data.plate;
+      editorCreatedAt.value = data.createdAt;
+      editorProblem.value = data.issue;
+      editorStatus.value = data.status;
+      editorMaster.value = data.master;
+      editorPrice.value = data.price;
+      editorNotes.value = data.notes;
+      orderEditor.style.display = "block";
+    }
+
+    function hideSaveMessage() {
+      saveMessage.style.display = "none";
+
+      if (saveMessageTimeoutId) {
+        clearTimeout(saveMessageTimeoutId);
+        saveMessageTimeoutId = null;
+      }
+    }
+
+    function showSaveMessage() {
+      hideSaveMessage();
+      saveMessage.style.display = "block";
+      saveMessageTimeoutId = setTimeout(function () {
+        saveMessage.style.display = "none";
+        saveMessageTimeoutId = null;
+      }, 2000);
+    }
+
+    function closeOrderEditor() {
+      orderEditor.style.display = "none";
+      selectedOrderCard = null;
+      editorMode = "closed";
+      hideSaveMessage();
+    }
+
+    function openNewOrderForm() {
+      hideSaveMessage();
+      selectedOrderCard = null;
+      editorMode = "create";
+      editorTitle.textContent = "Новый заказ";
+      editorClientName.value = "";
+      editorPhone.value = "";
+      editorCar.value = "";
+      editorPlate.value = "";
+      editorCreatedAt.value = getCurrentDateString();
+      editorProblem.value = "";
+      editorStatus.value = "";
+      editorMaster.value = "";
+      editorPrice.value = "";
+      editorNotes.value = "";
+      orderEditor.style.display = "block";
+    }
+
+    function createOrderCard(data) {
+      const order = normalizeOrderRecord(data);
+      const article = document.createElement("article");
+      article.className = "order-card";
+      article.dataset.notes = order.notes || "";
+      article.dataset.createdAt = order.createdAt || getCurrentDateString();
+      article.dataset.history = JSON.stringify(normalizeOrderHistory(order.history));
+      article.innerHTML = `
+        <div class="order-head">
+          <div>
+            <h2 class="client-name">${order.client}</h2>
+            <p class="phone">Телефон: ${order.phone}</p>
+            <p class="order-date">Дата: ${formatDisplayDate(order.createdAt)}</p>
+          </div>
+          <span class="status ${getStatusClass(order.status)}">${order.status}</span>
+        </div>
+        <div class="details">
+          <div class="detail" data-field="car"><span class="label">Авто</span><span class="detail-value">${order.car}</span></div>
+          <div class="detail" data-field="plate"><span class="label">Госномер</span><span class="detail-value">${order.plate}</span></div>
+          <div class="detail" data-field="issue"><span class="label">Проблема</span><span class="detail-value">${order.issue}</span></div>
+          <div class="detail" data-field="master"><span class="label">Мастер</span><span class="detail-value">${order.master}</span></div>
+          <div class="detail" data-field="price"><span class="label">Цена</span><span class="detail-value">${formatPriceValue(order.price)}</span></div>
+        </div>
+        <div class="history">
+          <span class="history-title">История</span>
+          <div class="history-list">${renderHistoryMarkup(order.history)}</div>
+        </div>
+      `;
+      ensureOrderCardSetup(article);
+      return article;
+    }
+
+    function collectOrdersData() {
+      return Array.from(document.querySelectorAll(".order-card")).map(function (card) {
+        return getOrderData(card);
+      });
+    }
+
+    function saveOrdersToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(collectOrdersData()));
+    }
+
+    function renderOrders(orders) {
+      ordersList.innerHTML = "";
+
+      orders.forEach(function (order) {
+        const article = createOrderCard(normalizeOrderRecord(order));
+
+        ordersList.appendChild(article);
+      });
+
+      updateSearch();
+      renderReports();
+    }
+
+    function loadOrders() {
+      const savedOrders = localStorage.getItem(STORAGE_KEY);
+
+      if (savedOrders) {
+        try {
+          renderOrders(JSON.parse(savedOrders));
+          saveOrdersToStorage();
+          return;
+        } catch (error) {
+          localStorage.removeItem(STORAGE_KEY);
+        }
+      }
+
+      renderOrders(DEFAULT_ORDERS);
+      saveOrdersToStorage();
+    }
+
+    function formatMoney(value) {
+      return value.toLocaleString("ru-RU") + " ₽";
+    }
+
+    function formatMonthLabel(date) {
+      return new Intl.DateTimeFormat("ru-RU", {
+        month: "long",
+        year: "numeric"
+      }).format(date);
+    }
+
+    function createMonthKey(date) {
+      return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+    }
+
+    function getAvailableMonthKeys(orders) {
+      const monthMap = orders.reduce(function (accumulator, order) {
+        const orderDate = new Date(order.createdAt);
+        accumulator[createMonthKey(orderDate)] = new Date(orderDate.getFullYear(), orderDate.getMonth(), 1);
+        return accumulator;
+      }, {});
+
+      return Object.keys(monthMap).sort(function (left, right) {
+        return right.localeCompare(left);
+      });
+    }
+
+    function populateReportMonthFilter(orders) {
+      const selectedValue = reportMonthFilter.value || "all";
+      const monthKeys = getAvailableMonthKeys(orders);
+      const options = ['<option value="all">Все месяцы</option>'].concat(monthKeys.map(function (monthKey) {
+        const date = new Date(Number(monthKey.slice(0, 4)), Number(monthKey.slice(5, 7)) - 1, 1);
+        return '<option value="' + monthKey + '">' + formatMonthLabel(date) + '</option>';
+      }));
+
+      reportMonthFilter.innerHTML = options.join("");
+      reportMonthFilter.value = monthKeys.includes(selectedValue) || selectedValue === "all" ? selectedValue : "all";
+    }
+
+    function renderReports() {
+      const orders = collectOrdersData().map(function (order) {
+        return normalizeOrderRecord(order);
+      });
+      populateReportMonthFilter(orders);
+
+      const selectedMonth = reportMonthFilter.value;
+      const filteredOrders = selectedMonth === "all"
+        ? orders
+        : orders.filter(function (order) {
+            return createMonthKey(new Date(order.createdAt)) === selectedMonth;
+          });
+      const completedOrders = filteredOrders.filter(function (order) {
+        return DONE_STATUSES.includes(normalizeStatus(order.status));
+      });
+      const inProgressOrders = filteredOrders.filter(function (order) {
+        return IN_PROGRESS_STATUSES.includes(normalizeStatus(order.status));
+      });
+      const revenue = completedOrders.reduce(function (sum, order) {
+        return sum + Number(order.price || 0);
+      }, 0);
+      const averageCheck = completedOrders.length > 0 ? Math.round(revenue / completedOrders.length) : 0;
+      const bogdanCount = filteredOrders.filter(function (order) {
+        return order.master === "Богдан";
+      }).length;
+      const azimCount = filteredOrders.filter(function (order) {
+        return order.master === "Азим";
+      }).length;
+      const konstantinCount = filteredOrders.filter(function (order) {
+        return order.master === "Константин";
+      }).length;
+      const aleksandrCount = filteredOrders.filter(function (order) {
+        return order.master === "Александр";
+      }).length;
+      const revenueByMaster = MASTERS.reduce(function (accumulator, master) {
+        accumulator[master] = completedOrders
+          .filter(function (order) {
+            return order.master === master;
+          })
+          .reduce(function (sum, order) {
+            return sum + Number(order.price || 0);
+          }, 0);
+
+        return accumulator;
+      }, {});
+
+      reportRevenue.textContent = formatMoney(revenue);
+      reportOrdersCount.textContent = String(filteredOrders.length);
+      reportDoneCount.textContent = String(completedOrders.length);
+      reportInProgressCount.textContent = String(inProgressOrders.length);
+      reportAverageCheck.textContent = formatMoney(averageCheck);
+      reportBogdanCount.textContent = String(bogdanCount);
+      reportAzimCount.textContent = String(azimCount);
+      reportKonstantinCount.textContent = String(konstantinCount);
+      reportAleksandrCount.textContent = String(aleksandrCount);
+      reportBogdanRevenue.textContent = formatMoney(revenueByMaster["Богдан"] || 0);
+      reportAzimRevenue.textContent = formatMoney(revenueByMaster["Азим"] || 0);
+      reportKonstantinRevenue.textContent = formatMoney(revenueByMaster["Константин"] || 0);
+      reportAleksandrRevenue.textContent = formatMoney(revenueByMaster["Александр"] || 0);
+    }
+
+    function setActiveTab(tab) {
+      const showOrders = tab === "orders";
+      const showReports = tab === "reports";
+      const showTasks = tab === "tasks";
+
+      ordersScreen.classList.toggle("active", showOrders);
+      reportsScreen.classList.toggle("active", showReports);
+      tasksScreen.classList.toggle("active", showTasks);
+      ordersTabButton.classList.toggle("active", showOrders);
+      reportsTabButton.classList.toggle("active", showReports);
+      tasksTabButton.classList.toggle("active", showTasks);
+
+      if (showReports) {
+        renderReports();
+      }
+
+      if (showTasks) {
+        renderTasks();
+      }
+    }
+
+    function updateSearch() {
+      const orderCards = Array.from(document.querySelectorAll(".order-card"));
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedStatus = statusFilter.value;
+      let visibleCount = 0;
+
+      orderCards.forEach(function (card) {
+        const searchText = card.dataset.search;
+        const cardStatus = normalizeStatus(card.querySelector(".status").textContent);
+        const matchesQuery = searchText.includes(query);
+        const matchesStatus = selectedStatus === "Все" || cardStatus === selectedStatus;
+        const isVisible = matchesQuery && matchesStatus;
+        card.style.display = isVisible ? "" : "none";
+
+        if (isVisible) {
+          visibleCount += 1;
+        }
+      });
+
+      emptyState.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    addOrderButton.addEventListener("click", function () {
+      openNewOrderForm();
+    });
+
+    ordersTabButton.addEventListener("click", function () {
+      setActiveTab("orders");
+    });
+
+    reportsTabButton.addEventListener("click", function () {
+      setActiveTab("reports");
+    });
+
+    tasksTabButton.addEventListener("click", function () {
+      setActiveTab("tasks");
+    });
+
+    resetDataButton.addEventListener("click", function () {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(TASKS_STORAGE_KEY);
+      renderOrders(DEFAULT_ORDERS);
+      saveOrdersToStorage();
+      tasks = [];
+      saveTasksToStorage();
+      renderTasks();
+      closeOrderEditor();
+      closeTaskEditor();
+    });
+
+    addTaskButton.addEventListener("click", function () {
+      openNewTaskForm();
+    });
+
+    closeTaskButton.addEventListener("click", function () {
+      closeTaskEditor();
+    });
+
+    taskTitleInput.addEventListener("keydown", function (event) {
+      if (event.key === "Enter") {
+        saveTaskButton.click();
+      }
+    });
+
+    saveTaskButton.addEventListener("click", function () {
+      const title = taskTitleInput.value.trim();
+
+      if (!title) {
+        taskTitleInput.focus();
+        return;
+      }
+
+      const taskData = normalizeTask({
+        id: selectedTaskId || undefined,
+        title: title,
+        status: taskStatusInput.value,
+        createdAt: taskEditorMode === "edit"
+          ? (tasks.find(function (task) { return task.id === selectedTaskId; }) || {}).createdAt
+          : getCurrentDateString(),
+        deadline: taskDeadlineInput.value,
+        comment: taskCommentInput.value
+      });
+
+      if (taskEditorMode === "edit" && selectedTaskId) {
+        tasks = tasks.map(function (task) {
+          return task.id === selectedTaskId ? taskData : task;
+        });
+      } else {
+        tasks.unshift(taskData);
+      }
+
+      saveTasksToStorage();
+      renderTasks();
+      closeTaskEditor();
+    });
+
+    taskFilter.addEventListener("change", function () {
+      renderTasks();
+    });
+
+    tasksList.addEventListener("click", function (event) {
+      const action = event.target.dataset.action;
+
+      if (!action) {
+        return;
+      }
+
+      const taskCard = event.target.closest(".task-card");
+      const taskId = taskCard ? taskCard.dataset.id : "";
+
+      if (!taskId) {
+        return;
+      }
+
+      if (action === "edit") {
+        openTaskEditor(taskId);
+        return;
+      }
+
+      if (action === "done") {
+        tasks = tasks.map(function (task) {
+          if (task.id === taskId) {
+            return normalizeTask({
+              id: task.id,
+              title: task.title,
+              status: "Выполнено",
+              createdAt: task.createdAt,
+              deadline: task.deadline,
+              comment: task.comment
+            });
+          }
+
+          return task;
+        });
+      }
+
+      if (action === "delete") {
+        tasks = tasks.filter(function (task) {
+          return task.id !== taskId;
+        });
+      }
+
+      saveTasksToStorage();
+      renderTasks();
+    });
+
+    ordersList.addEventListener("click", function (event) {
+      if (!event.target.classList.contains("open-button")) {
+        return;
+      }
+
+      const card = event.target.closest(".order-card");
+      openOrder(card);
+    });
+
+    closeOrderButton.addEventListener("click", function () {
+      closeOrderEditor();
+    });
+
+    reportMonthFilter.addEventListener("change", function () {
+      renderReports();
+    });
+
+    saveOrderButton.addEventListener("click", function () {
+      const formData = {
+        client: editorClientName.value || "Без имени",
+        phone: editorPhone.value || "не указан",
+        car: editorCar.value || "Не указано",
+        plate: editorPlate.value || "Не указан",
+        createdAt: editorCreatedAt.value || getCurrentDateString(),
+        issue: editorProblem.value || "Не указана",
+        status: editorStatus.value || "Не указан",
+        master: editorMaster.value || "Не указан",
+        price: editorPrice.value ? editorPrice.value : "",
+        notes: editorNotes.value
+      };
+
+      if (editorMode === "create") {
+        const article = createOrderCard(normalizeOrderRecord({
+          client: formData.client,
+          phone: formData.phone,
+          car: formData.car,
+          plate: formData.plate,
+          createdAt: formData.createdAt,
+          issue: formData.issue,
+          status: formData.status,
+          master: formData.master,
+          price: formData.price,
+          notes: formData.notes,
+          history: [createHistoryEntry("заказ создан")]
+        }));
+        ordersList.prepend(article);
+        saveOrdersToStorage();
+        updateSearch();
+        renderReports();
+        closeOrderEditor();
+        showSaveMessage();
+        return;
+      }
+
+      if (editorMode !== "edit" || !selectedOrderCard) {
+        return;
+      }
+
+      const previousData = getOrderData(selectedOrderCard);
+      const updatedData = normalizeOrderRecord({
+        client: formData.client,
+        phone: formData.phone,
+        car: formData.car,
+        plate: formData.plate,
+        createdAt: formData.createdAt,
+        issue: formData.issue,
+        status: formData.status,
+        master: formData.master,
+        price: formData.price,
+        notes: formData.notes,
+        history: previousData.history
+      });
+      const nextHistory = previousData.history.slice();
+
+      if (previousData.status !== updatedData.status) {
+        nextHistory.unshift(createHistoryEntry("статус изменён на " + updatedData.status));
+      }
+
+      if (previousData.master !== updatedData.master) {
+        nextHistory.unshift(createHistoryEntry("мастер изменён на " + updatedData.master));
+      }
+
+      if (String(previousData.price || "") !== String(updatedData.price || "")) {
+        nextHistory.unshift(createHistoryEntry("цена изменена на " + (updatedData.price ? formatPriceValue(updatedData.price) : "—")));
+      }
+
+      if ((previousData.notes || "") !== (updatedData.notes || "")) {
+        let notesDescription = "заметка обновлена";
+
+        if (!previousData.notes && updatedData.notes) {
+          notesDescription = "заметка добавлена";
+        } else if (previousData.notes && !updatedData.notes) {
+          notesDescription = "заметка удалена";
+        }
+
+        nextHistory.unshift(createHistoryEntry(notesDescription));
+      }
+
+      selectedOrderCard.querySelector(".client-name").textContent = formData.client;
+      selectedOrderCard.querySelector(".phone").textContent = "Телефон: " + formData.phone;
+      selectedOrderCard.querySelector(".order-date").textContent = "Дата: " + formatDisplayDate(formData.createdAt);
+      setDetailField(selectedOrderCard, "car", "Авто", formData.car);
+      setDetailField(selectedOrderCard, "plate", "Госномер", formData.plate);
+      setDetailField(selectedOrderCard, "issue", "Проблема", formData.issue);
+      setDetailField(selectedOrderCard, "master", "Мастер", normalizeMaster(formData.master));
+      setDetailField(selectedOrderCard, "price", "Цена", formatPriceValue(formData.price));
+
+      const statusElement = selectedOrderCard.querySelector(".status");
+      statusElement.textContent = formData.status;
+      statusElement.className = "status " + getStatusClass(formData.status);
+
+      selectedOrderCard.dataset.notes = formData.notes;
+      selectedOrderCard.dataset.createdAt = normalizeDateValue(formData.createdAt);
+      updateOrderHistory(selectedOrderCard, nextHistory);
+      selectedOrderCard.dataset.search = buildSearchText(updatedData);
+
+      saveOrdersToStorage();
+      updateSearch();
+      renderReports();
+      closeOrderEditor();
+      showSaveMessage();
+    });
+
+    loadOrders();
+    loadTasks();
+    setActiveTab("orders");
+    searchInput.addEventListener("input", updateSearch);
+    statusFilter.addEventListener("change", updateSearch);
+  </script>
+</body>
+</html>
